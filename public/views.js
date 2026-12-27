@@ -29,20 +29,23 @@ const leaders = (list, fmt = v => v) => list.length ? `<ol class="lead">${list.m
 const board = (title, list, fmt, sub) => `<section class="stack-y"><h2>${title}</h2>${sub ? none(sub) : ''}${leaders(list, fmt)}</section>`;
 
 /* ---------- home ---------- */
-const tree = (x, h, w = h * .42) => `M${x} 330L${x + w * .5} ${330 - h}L${x + w} 330Z`;
-const scene = (() => {
-  const far = [], near = [];
-  for (let i = 0; i < 46; i++) far.push(tree(i * 36 - 20, 90 + (i * 47 % 53) + (i % 3) * 12));
-  for (let i = 0; i < 9; i++) near.push(tree(-40 + i * 52, 150 + (i * 71 % 90) - i * 10), tree(1520 - i * 44, 120 + (i * 37 % 80)));
-  return `<svg viewBox="0 0 1600 440" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-    <circle cx="1290" cy="190" r="150" fill="#ffd9b8"/><path fill="#c94c0c" d="${far.join('')}M0 300h1600v40H0z"/><path fill="#2a1c17" d="${near.join('')}"/>
-    <path fill="#fff" d="M0 326h1600v114H0z"/><path fill="none" stroke="#f3c3a3" stroke-width="3" d="M60 372h330M520 398h260M900 420h420M700 352h150M1420 366h140"/>
-    <ellipse cx="1320" cy="398" rx="150" ry="9" fill="#f3c3a3"/>
-    <g fill="#2a1c17" transform="translate(112)"><path d="M1108 232c10-28 34-44 62-46 30-2 66 10 96 14 26 4 44 16 48 40 2 14 0 26-6 36l6 40-6 34 4 46h-14l-6-46 0-34-18-34c-26 8-62 8-88 0l-6 36 4 34-2 44h-14l-4-44-6-32-2-28-6 34-2 32-2 38h-14l0-40 2-42-6-46c-6-10-14-20-16-36z"/>
+// A palm: curved trunk, then fronds fanned around the top.
+const palm = (x, h, lean) => {
+  const y = 330 - h, tx = x + lean, r = h * .38;
+  const frond = ([a, b]) => { const ex = tx + a * r, ey = y + b * r, mx = tx + a * r * .55; return `M${tx} ${y}Q${mx} ${y - r * .55 + b * r * .2} ${ex} ${ey}Q${mx} ${y - r * .12 + b * r * .35} ${tx} ${y}Z`; };
+  return `<path fill="none" stroke="#13293b" stroke-width="${h * .06}" d="M${x} 332Q${x + lean * .15} ${330 - h * .55} ${tx} ${y}"/><path fill="#13293b" stroke="#13293b" stroke-width="2" stroke-linejoin="round" d="${[[-1, .35], [-.95, -.15], [-.5, .75], [.5, .75], [.95, -.15], [1, .35], [.25, -.6]].map(frond).join('')}"/>`;
+};
+const scene = `<svg viewBox="0 0 1600 440" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <circle cx="1300" cy="190" r="165" fill="#ffaa1d"/>
+    <path fill="#3d8fb8" d="M0 330V296q180-34 380-8t420-10 380 8 420-12V330z"/>
+    ${palm(1545, 190, -26)}${palm(860, 130, 20)}${palm(930, 92, -12)}${palm(330, 84, 12)}
+    <path fill="#fff" d="M0 326h1600v114H0z"/><path fill="none" stroke="#a9d6ea" stroke-width="3" d="M60 366h330M520 392h260M900 404h300M700 350h150M1480 362h100"/>
+    <ellipse cx="1320" cy="398" rx="150" ry="9" fill="#a9d6ea"/>
+    <g fill="#13293b" transform="translate(112)"><path d="M1108 232c10-28 34-44 62-46 30-2 66 10 96 14 26 4 44 16 48 40 2 14 0 26-6 36l6 40-6 34 4 46h-14l-6-46 0-34-18-34c-26 8-62 8-88 0l-6 36 4 34-2 44h-14l-4-44-6-32-2-28-6 34-2 32-2 38h-14l0-40 2-42-6-46c-6-10-14-20-16-36z"/>
       <path d="M1150 196l-26-34c-10-10-30-8-42 0l-40 34c-10 8-12 20-4 26 8 8 20 6 28 0l18-8 10 34 8-26 20 22 24 6z"/>
       <path d="M1112 160l-10-18c-22 2-44-4-56-20l-12-34 14 12-2-28 16 22 4-30 14 28 12-30 4 34 16-26-2 38 10 20 4-22c6-18 20-28 34-34l-6 18 22-18-8 24 26-12-16 24 24 0-28 18c-14 12-28 18-42 20z"/>
-      <path d="M1130 162l22-14-4 24zM1312 226l16 18-14 10z"/></g></svg>`;
-})();
+      <path d="M1130 162l22-14-4 24zM1312 226l16 18-14 10z"/>
+      <path stroke="#c4081f" stroke-width="6" stroke-linecap="round" d="M1100 176l38-2"/><path fill="#67b5d9" stroke="#c4081f" stroke-width="5" stroke-linejoin="round" d="M1072 176l32-3c4 14-2 25-13 26-12 1-19-9-19-23z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M1082 187l8-7"/></g></svg>`;
 
 export function home() {
   const all = counted(), cur = currentSeason(), up = S.data.games.filter(g => g.status === 'SCHD' && g.date >= today()).sort(X.byDate), next = up[0];
