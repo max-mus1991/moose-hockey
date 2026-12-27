@@ -53,3 +53,9 @@ test('sample data is consistent', () => {
   for (const x of d.games.filter(S.outcome)) assert.deepEqual(S.checkGame(x), { stop: [], warn: [] });
   assert.ok(d.games.some(x => x.status === 'SCHD'));
 });
+test('YouTube links', () => {
+  const id = 'aB3_-xYz901';
+  for (const u of [`https://www.youtube.com/watch?v=${id}&t=30s`, `https://youtu.be/${id}?si=abc`, `youtube.com/shorts/${id}`, `https://m.youtube.com/watch?app=x&v=${id}`, `https://youtube.com/live/${id}`]) assert.equal(S.youtubeId(u), id);
+  for (const u of ['https://vimeo.com/123', 'https://evil.com/watch?v=' + id, 'javascript:alert(1)', 'https://youtube.com/@moose', 'https://youtube.com.evil.com/watch?v=' + id]) assert.equal(S.youtubeId(u), '');
+  assert.deepEqual(S.parseVideos(`youtu.be/${id}\nyoutu.be/${id}\nnope`), { ids: [id], bad: ['nope'] });
+});

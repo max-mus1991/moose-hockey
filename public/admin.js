@@ -2,7 +2,7 @@
 import * as X from './stats.js';
 import { S, save, signIn, signOut, upsert, newId } from './store.js';
 import { sampleData } from './sample.js';
-import { $, esc, plural, today, longDate, byId, nameOf, teamOf, team, seasonsNewest, currentSeason, POS, TYPES, STATUS, resultTag, head, options, toast } from './ui.js';
+import { $, esc, plural, today, longDate, byId, nameOf, teamOf, team, seasonsNewest, currentSeason, POS, TYPES, STATUS, resultTag, head, options, toast, watchUrl } from './ui.js';
 
 const TABS = [['games', 'Games'], ['players', 'Players'], ['seasons', 'Seasons and rosters'], ['opponents', 'Opponents'], ['team', 'Team'], ['backup', 'Backup']];
 let G = null;            // the game being edited
@@ -53,6 +53,7 @@ function startGame(id) {
   if (G && (id === 'new' ? G.isNew : G.id === id)) return true;
   if (id === 'new') G = { id: newId('g'), isNew: true, season: currentSeason()?.id, date: today(), time: '', opp: '', rink: '', type: 'REG', status: 'SCHD', end: 'REG', us: null, them: null, notes: '', lines: [] };
   else { const g = byId('games', id); if (!g) return false; G = JSON.parse(JSON.stringify(g)); if (G.status === 'SCHD' && G.date <= today()) G.status = 'FNL'; }
+  G.videoText ??= (G.videos || []).map(watchUrl).join('\n');
   autoGA = !G.lines.some(l => l.role === 'G' && l.GA !== undefined);
   return true;
 }
@@ -86,6 +87,7 @@ function gamePage(id) {
     ${group('SUB').length ? `<h3>Subs</h3><div class="chips">${group('SUB').map(chip).join('')}</div>` : ''}${shown.length ? `<h3>Not on this season’s roster</h3><div class="chips">${shown.map(chip).join('')}</div>` : ''}
     <details${!group('FT').length && !group('SUB').length ? ' open' : ''}><summary>Add someone else</summary><div class="stack-y">${rest.length ? `<div class="chips">${rest.map(chip).join('')}</div>` : ''}<div class="form">${field('First name', 'n-first')}${field('Last name', 'n-last')}${field('Number', 'n-no', '', 'maxlength="3" inputmode="numeric"')}${pick('Position', 'n-pos', Object.entries(POS), 'F')}</div><p><button class="btn alt" data-act="quickplayer">Add new player</button></p></div></details></section>
   ${G.lines.length ? `<section><h2>Stats</h2>${cards}</section><div id="gwg">${gwg()}</div>` : ''}` : ''}
+  <label class="f">YouTube highlights<textarea data-g="videoText" style="min-height:66px" placeholder="https://youtu.be/…" autocapitalize="off" spellcheck="false">${esc(G.videoText)}</textarea></label><p class="note">Paste the link. For more than one video, put each on its own line.</p>
   <label class="f">Notes<textarea data-g="notes">${esc(G.notes)}</textarea></label>
   ${G.isNew ? '' : `<p>${del('delgame', G.id, 'Delete game')}</p>`}
   <div class="savebar stack-y"><div id="checks">${checks()}</div><div class="row"><button class="btn" data-act="savegame">${final ? 'Save result' : 'Save game'}</button><button class="btn alt" data-act="cancelgame">Cancel</button></div></div>`);
@@ -95,23 +97,28 @@ function gwg() {
   return `<label class="f pick">Game-winning goal<select data-act-change="gwg">${options([['', 'Not recorded'], ...s.map(l => [l.p, nameOf(l.p)])], s.find(l => X.n(l.GWG))?.p || '')}</select></label>`;
 }
 const forCheck = () => ({ ...G, opp: G.opp === '+' ? (G.oppName || '').trim() : G.opp });
+function problems() {
+  const r = X.checkGame(forCheck(), nameOf);
+  X.parseVideos(G.videoText).bad.forEach(b => r.stop.push(`This isn’t a YouTube video link: ${b}`));
+  return r;
+}
 function checks() {
-  const { stop, warn } = X.checkGame(forCheck(), nameOf), tag = X.outcome(G) ? resultTag(G, true) : '';
+  const { stop, warn } = problems(), tag = X.outcome(G) ? resultTag(G, true) : '';
   return `${tag ? `<p>${tag}</p>` : ''}${stop.length + warn.length ? `<ul class="msgs">${stop.map(m => `<li class="stop">${esc(m)}</li>`).join('')}${warn.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}`;
 }
 function refresh() { syncGoalie(); G.lines.forEach((l, i) => { const e = $(`#l${i}GA`); if (e && l.role === 'G' && document.activeElement !== e) e.value = l.GA ?? ''; }); const c = $('#checks'), w = $('#gwg'); if (c) c.innerHTML = checks(); if (w) w.innerHTML = gwg(); }
 function addLine(p) { if (G.lines.some(l => l.p === p.id)) return; const first = p.pos === 'G' && !G.lines.some(l => l.role === 'G'); G.lines.push({ p: p.id, no: p.no || '', role: first ? 'G' : 'S', ...(first ? { gor: true } : {}) }); }
 function cleanGame() {
-  const { isNew, touched, oppName, ...g } = G, final = g.status === 'FNL', win = X.isWin(X.outcome(G)), one = g.lines.filter(l => l.role === 'G').length === 1;
+  const { isNew, touched, oppName, videoText, ...g } = G, final = g.status === 'FNL', win = X.isWin(X.outcome(G)), one = g.lines.filter(l => l.role === 'G').length === 1;
   const num = v => v === null || v === undefined || v === '' ? null : Math.max(0, Math.round(+v));
-  return { ...g, us: final ? num(g.us) : null, them: final ? num(g.them) : null, end: final ? g.end : 'REG', lines: !final ? [] : g.lines.map(l => {
+  return { ...g, videos: X.parseVideos(videoText).ids, us: final ? num(g.us) : null, them: final ? num(g.them) : null, end: final ? g.end : 'REG', lines: !final ? [] : g.lines.map(l => {
     const out = { p: l.p, no: l.no || '', role: l.role }; if (l.role === 'G' && (l.gor || one)) out.gor = true;
     for (const k of l.role === 'G' ? ['MIN', 'GA', 'A', 'PIM', 'FUN'] : ['G', 'A', 'PIM', 'PPG', 'SHG', 'FUN', ...(win && X.n(l.G) ? ['GWG'] : [])]) if (num(l[k])) out[k] = num(l[k]);
     if (l.role === 'G' && num(l.SA) !== null) out.SA = num(l.SA);
     return out; }) };
 }
 async function saveGame() {
-  if (X.checkGame(forCheck(), nameOf).stop.length) { refresh(); return toast('Fix the items in red first'); }
+  if (problems().stop.length) { refresh(); return toast('Fix the items in red first'); }
   const g = cleanGame(), name = (G.oppName || '').trim(), id = newId('t');
   await save(d => {
     if (g.opp === '+' || !d.teams.some(t => t.id === g.opp)) { const t = d.teams.find(x => sameName(x.name, name)) || { id, name }; upsert(d, 'teams', t); g.opp = t.id; }

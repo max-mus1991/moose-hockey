@@ -18,6 +18,7 @@ export function problemWith(d) {
     if (!seasons.has(g.season) || !teams.has(g.opp)) return 'A game points to a missing season or opponent.';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(g.date || '')) return 'A game has a bad date.';
     if (!Array.isArray(g.lines) || g.lines.some(l => !isObj(l) || !players.has(l.p))) return 'A game lists a missing player.';
+    if (g.videos !== undefined && (!Array.isArray(g.videos) || g.videos.length > 20 || g.videos.some(v => typeof v !== 'string' || !/^[\w-]{11}$/.test(v)))) return 'A game has a video link that isn’t from YouTube.';
   }
   return '';
 }

@@ -1,7 +1,7 @@
 // Public pages. Each function returns the HTML for one page.
 import * as X from './stats.js';
 import { S } from './store.js';
-import { esc, plural, today, longDate, shortDate, weekday, time, byId, nameOf, teamOf, team, seasonsNewest, currentSeason, link, player, POS, TYPES, resultTag, gameRow, figures, head, options, seasonSelect, table } from './ui.js';
+import { esc, plural, today, longDate, shortDate, weekday, time, byId, nameOf, teamOf, team, seasonsNewest, currentSeason, link, player, POS, TYPES, resultTag, gameRow, figures, head, options, seasonSelect, table, watchUrl } from './ui.js';
 
 export const V = { season: null, scope: 'ALL', kind: 'S', q: '', board: 'skaters' };
 const page = (...parts) => `<div class="wrap page">${parts.filter(Boolean).join('')}</div>`;
@@ -88,6 +88,7 @@ export function game(id) {
   const funCol = { k: 'FUN', label: fun(), num: 1, val: r => X.n(r.FUN) };
   return page(`<div class="head"><p><a href="#schedule">Schedule</a></p><h1>${esc(`${team()} vs ${teamOf(g.opp)}`)}</h1><p class="note">${esc([`${weekday(g.date)}, ${longDate(g.date)}`, time(g.time), g.rink, TYPES[g.type]].filter(Boolean).join(', '))}${g.type === 'EXH' ? ' (doesn’t count in stats)' : ''}</p></div>`,
     o ? `<div class="score"><div><b>${+g.us}</b>${esc(team())}</div><div><b>${+g.them}</b>${esc(teamOf(g.opp))}</div><div>${resultTag(g, true)}</div></div>` : `<p>${resultTag(g)}</p>`,
+    (g.videos || []).length ? `<section class="stack-y"><h2>Highlights</h2><div class="videos">${g.videos.map((v, i) => `<div>${S.preview ? '' : `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}" title="${esc(`Highlights${g.videos.length > 1 ? ` ${i + 1}` : ''}: ${team()} vs ${teamOf(g.opp)}`)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}<p><a href="${watchUrl(v)}" target="_blank" rel="noopener">Watch on YouTube</a></p></div>`).join('')}</div></section>` : '',
     hon.length + ms.length ? `<section class="stack-y"><h2>Of note</h2><ul class="plain">${hon.map(([h, p]) => `<li><span class="tag key">${h}</span> ${player(p)}</li>`).join('')}${ms.map(m => `<li><span class="tag key">${m.m} ${X.MARK_NAME[m.k]}</span> ${player(m.p)}</li>`).join('')}</ul></section>` : '',
     o && sk.length ? `<section class="stack-y"><h2>Skaters</h2>${table('bx', [nameCol, no, z('G'), z('A'), { k: 'PTS', label: 'Pts', num: 1, strong: 1 }, ...used.map(z), ...(ate ? [funCol] : [])], sk, { k: 'PTS', desc: true })}</section>` : '',
     o && gk.length ? `<section class="stack-y"><h2>Goalies</h2>${table('bg', [nameCol, no, { k: 'dec', label: 'Decision', val: r => r.p === rec?.p ? X.OUTCOMES[o] : '–' }, z('MIN'), z('GA'), { k: 'SA', label: 'Shots', num: 1, val: r => r.SA ?? '–' }, ...(ate ? [funCol] : [])], gk, { k: 'MIN', desc: true })}</section>` : '',

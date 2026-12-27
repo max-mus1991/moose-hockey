@@ -76,6 +76,10 @@ a.game:hover .opp { text-decoration: underline; }
 .tag.w { background: var(--gold); color: #13293b; } .tag.l { background: var(--navy); color: #fff; box-shadow: inset 0 0 0 1px var(--line); } .tag.key { background: none; box-shadow: inset 0 0 0 2px var(--mark); }
 .score { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 32px; } .score div { font-weight: 700; } .score b { display: block; font-weight: 900; font-size: clamp(64px, 16vw, 112px); line-height: .9; font-variant-numeric: tabular-nums; }
 
+.withvid { border-bottom: 1px solid var(--line); } .withvid .game { border: 0; padding-bottom: 2px; } .withvid p { margin-left: calc(5.2em + 14px); display: flex; flex-wrap: wrap; gap: 0 18px; } .withvid p a { font-weight: 700; padding: 8px 0 12px; }
+.videos { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); } .videos > div { max-width: 760px; } .videos iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: var(--navy); display: block; margin-bottom: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* tables */
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 16px; }

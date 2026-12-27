@@ -32,11 +32,14 @@ export function resultTag(g, long) {
   const short = { W: 'W', L: 'L', T: 'T', OTW: 'W OT', OTL: 'L OT', SOW: 'W SO', SOL: 'L SO' };
   return `<span class="tag ${isWin(o) ? 'w' : o === 'T' ? '' : 'l'}">${long ? OUTCOMES[o] : short[o]}</span>`;
 }
+export const watchUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
 export function gameRow(g, href = `#game-${g.id}`) {
   const extra = [g.type !== 'REG' ? TYPES[g.type] : '', g.rink].filter(Boolean).join(', ');
-  return `<a class="game" href="${esc(href)}"><span class="d">${shortDate(g.date)}<small>${weekday(g.date).slice(0, 3)}</small></span>
+  const row = `<a class="game" href="${esc(href)}"><span class="d">${shortDate(g.date)}<small>${weekday(g.date).slice(0, 3)}</small></span>
     <span class="opp">${esc(teamOf(g.opp))}${extra ? `<small>${esc(extra)}</small>` : ''}</span>
     <span class="res">${outcome(g) ? `<span>${+g.us}–${+g.them}</span>` : ''}${resultTag(g)}</span></a>`;
+  const v = g.videos || [];
+  return v.length ? `<div class="withvid">${row}<p>${v.map((id, i) => `<a href="${watchUrl(id)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch highlights${v.length > 1 ? ` ${i + 1}` : ''}<span class="sr"> vs ${esc(teamOf(g.opp))}, ${shortDate(g.date)}, on YouTube</span></a>`).join('')}</p></div>` : row;
 }
 export const figures = list => `<dl class="figs">${list.filter(Boolean).map(([v, k]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 export const head = (title, sub = '') => `<div class="head"><h1>${esc(title)}</h1>${sub ? `<p class="note">${sub}</p>` : ''}</div>`;

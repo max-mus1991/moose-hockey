@@ -186,6 +186,16 @@ export function checkGame(g, nameOf = id => id) {
   return { stop, warn };
 }
 
+// The video id from any YouTube link (watch, youtu.be, shorts, live, embed), or '' if it isn't one.
+export function youtubeId(link) {
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(link.trim()) ? link.trim() : 'https://' + link.trim()); } catch { return ''; }
+  const host = u.hostname.replace(/^(www|m|music)\./, ''), parts = u.pathname.split('/').filter(Boolean);
+  const id = host === 'youtu.be' ? parts[0] : !['youtube.com', 'youtube-nocookie.com'].includes(host) ? '' : ['shorts', 'live', 'embed'].includes(parts[0]) ? parts[1] : u.searchParams.get('v');
+  return /^[\w-]{11}$/.test(id || '') ? id : '';
+}
+export const parseVideos = text => { const links = text.split(/\s+/).filter(Boolean), ids = links.map(youtubeId); return { ids: [...new Set(ids.filter(Boolean))], bad: links.filter((_, i) => !ids[i]) }; };
+
 // Reads pasted lines of: date, time, opponent, rink, type
 export function parseSchedule(text) {
   const rows = [];

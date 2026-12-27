@@ -27,6 +27,7 @@ To look around first, use **Backup**, then **Load sample data**. Clear it from t
 - Anyone with the link can see the site, including player names. Only someone with the password can change it.
 - Everyone who enters games shares one password. Changing `ADMIN_PASSWORD` and redeploying signs everyone out.
 - Exhibition games appear on the schedule but don't count in stats.
+- To add highlights, edit a game and paste its YouTube link. Unlisted videos work, private ones don't.
 - Goals against average uses the game length set under **Admin, Team** (45 minutes to start).
 - Netlify deploy previews use separate data, so testing a change never touches the real record book.
 - Download a backup now and then from **Admin, Backup**.
