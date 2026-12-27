@@ -1,0 +1,17 @@
+{
+  "name": "moose-hockey",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schedule, stats and record book for the Moose hockey team",
+  "scripts": {
+    "dev": "npx netlify-cli dev",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
